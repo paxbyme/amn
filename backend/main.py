@@ -13,6 +13,8 @@ load_dotenv()
 
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from database import create_tables, get_db
@@ -223,11 +225,30 @@ def get_digest(db: Session = Depends(get_db)):
 
 # ─── Entry point ─────────────────────────────────────────────────────────────
 
+# ─── Serve React frontend (production) ───────────────────────────────────────
+
+_static_dir = os.path.join(os.path.dirname(__file__), "static")
+if os.path.isdir(_static_dir):
+    _assets = os.path.join(_static_dir, "assets")
+    if os.path.isdir(_assets):
+        app.mount("/assets", StaticFiles(directory=_assets), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa_catch_all(full_path: str):
+        candidate = os.path.join(_static_dir, full_path)
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        return FileResponse(os.path.join(_static_dir, "index.html"))
+
+
+# ─── Entry point ─────────────────────────────────────────────────────────────
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
         "main:app",
         host=os.getenv("API_HOST", "0.0.0.0"),
-        port=int(os.getenv("API_PORT", "8000")),
+        # Railway injects PORT; fall back to API_PORT then 8000
+        port=int(os.getenv("PORT", os.getenv("API_PORT", "8000"))),
         reload=False,
     )
