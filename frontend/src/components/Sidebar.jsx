@@ -15,13 +15,22 @@ const nav = [
   { to: '/analytics', icon: BarChart3, label: 'Analytics' },
 ]
 
-export default function Sidebar() {
+export default function Sidebar({ open, onClose }) {
   const location = useLocation()
 
   return (
-    <aside className="flex flex-col w-60 min-h-screen bg-white border-r border-slate-200 shrink-0">
+    <aside
+      className={clsx(
+        'flex flex-col w-60 bg-white border-r border-slate-200 shrink-0',
+        // Desktop: static in the layout flow
+        'md:static md:min-h-screen md:translate-x-0',
+        // Mobile: fixed slide-over
+        'fixed inset-y-0 left-0 z-30 transition-transform duration-200 ease-in-out',
+        open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+      )}
+    >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 h-16 border-b border-slate-100">
+      <div className="flex items-center gap-3 px-5 h-16 border-b border-slate-100 shrink-0">
         <div className="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
           <Mic className="w-4 h-4 text-white" />
         </div>
@@ -42,6 +51,7 @@ export default function Sidebar() {
             <NavLink
               key={to}
               to={to}
+              onClick={onClose}
               className={clsx(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all',
                 isActive
