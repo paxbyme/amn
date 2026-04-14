@@ -245,13 +245,34 @@ export default function MeetingDetail() {
               <EditableText value={meeting.title || ''} onSave={(v) => patchMeeting('title', v)} />
             </h1>
           </div>
-          <button
-            onClick={handleDelete}
-            disabled={deleting}
-            className="btn-ghost text-slate-400 hover:text-rose-500 hover:bg-rose-50 shrink-0"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {deleteConfirm ? (
+              <>
+                <span className="text-xs text-slate-500 whitespace-nowrap">Delete meeting?</span>
+                <button
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="text-xs px-2.5 py-1 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded font-medium transition-colors cursor-pointer border border-rose-200"
+                >
+                  {deleting ? 'Deleting…' : 'Confirm'}
+                </button>
+                <button
+                  onClick={() => { setDeleteConfirm(false); setDeleteError(null) }}
+                  className="text-xs px-2.5 py-1 bg-slate-100 text-slate-500 hover:bg-slate-200 rounded transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setDeleteConfirm(true)}
+                className="btn-ghost text-slate-400 hover:text-rose-500 hover:bg-rose-50 cursor-pointer"
+                aria-label="Delete meeting"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Topic tags */}
