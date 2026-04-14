@@ -275,6 +275,10 @@ export default function MeetingDetail() {
           </div>
         </div>
 
+        {deleteError && (
+          <p className="text-xs text-rose-500 mt-3">{deleteError}</p>
+        )}
+
         {/* Topic tags */}
         {meeting.topics?.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-4">
@@ -324,9 +328,33 @@ export default function MeetingDetail() {
               ))}
             </ul>
           )}
-          <button onClick={addDecision} className="btn-ghost text-xs gap-1 mt-3 text-brand-600 hover:bg-brand-50">
-            <Plus className="w-3 h-3" /> Add decision
-          </button>
+          {addingDecision ? (
+            <form onSubmit={submitNewDecision} className="mt-3 flex gap-2">
+              <input
+                autoFocus
+                className="input text-sm flex-1"
+                placeholder="Decision…"
+                value={newDecision}
+                onChange={(e) => setNewDecision(e.target.value)}
+                required
+              />
+              <button type="submit" className="btn-primary py-1 px-3 text-xs">Add</button>
+              <button
+                type="button"
+                onClick={() => { setAddingDecision(false); setNewDecision('') }}
+                className="btn-secondary py-1 px-3 text-xs"
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <button
+              onClick={() => setAddingDecision(true)}
+              className="btn-ghost text-xs gap-1 mt-3 text-brand-600 hover:bg-brand-50"
+            >
+              <Plus className="w-3 h-3" /> Add decision
+            </button>
+          )}
         </Section>
 
         {/* Action items */}
