@@ -78,11 +78,13 @@ function AddActionItemForm({ meetingId, onAdd }) {
   const [assignee, setAssignee] = useState('')
   const [due, setDue] = useState('')
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (!desc.trim()) return
     setSaving(true)
+    setError(null)
     try {
       const item = await actionItemsApi.create(meetingId, {
         description: desc.trim(),
@@ -93,7 +95,7 @@ function AddActionItemForm({ meetingId, onAdd }) {
       setDesc(''); setAssignee(''); setDue('')
       setShow(false)
     } catch (e) {
-      alert(e.message)
+      setError(e.message)
     } finally {
       setSaving(false)
     }
@@ -121,11 +123,12 @@ function AddActionItemForm({ meetingId, onAdd }) {
         <input className="input text-sm flex-1" placeholder="Assignee (optional)" value={assignee} onChange={(e) => setAssignee(e.target.value)} />
         <input className="input text-sm flex-1" placeholder="Due date (optional)" value={due} onChange={(e) => setDue(e.target.value)} />
       </div>
+      {error && <p className="text-xs text-rose-500">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={saving} className="btn-primary py-1.5 px-3 text-xs">
           {saving ? 'Adding…' : 'Add'}
         </button>
-        <button type="button" onClick={() => setShow(false)} className="btn-secondary py-1.5 px-3 text-xs">Cancel</button>
+        <button type="button" onClick={() => { setShow(false); setError(null) }} className="btn-secondary py-1.5 px-3 text-xs">Cancel</button>
       </div>
     </form>
   )
@@ -138,6 +141,10 @@ export default function MeetingDetail() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
+  const [addingDecision, setAddingDecision] = useState(false)
+  const [newDecision, setNewDecision] = useState('')
   const [transcriptOpen, setTranscriptOpen] = useState(false)
 
   useEffect(() => {
@@ -163,21 +170,24 @@ export default function MeetingDetail() {
     await patchMeeting('decisions', updated)
   }
 
-  async function addDecision() {
-    const text = window.prompt('New decision:')
-    if (!text) return
-    await patchMeeting('decisions', [...(meeting.decisions || []), text])
+  async function submitNewDecision(e) {
+    e.preventDefault()
+    if (!newDecision.trim()) return
+    await patchMeeting('decisions', [...(meeting.decisions || []), newDecision.trim()])
+    setNewDecision('')
+    setAddingDecision(false)
   }
 
   async function handleDelete() {
-    if (!confirm('Delete this meeting and all its action items? This cannot be undone.')) return
     setDeleting(true)
+    setDeleteError(null)
     try {
       await meetingsApi.delete(id)
       navigate('/meetings')
     } catch (e) {
-      alert(e.message)
+      setDeleteError(e.message)
       setDeleting(false)
+      setDeleteConfirm(false)
     }
   }
 
